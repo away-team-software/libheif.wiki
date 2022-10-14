@@ -23,6 +23,8 @@ The numbers along the curve are the encoding times in seconds.
 
 # Encoder Comparison
 
+## Operating point 40dB/400kB
+
 In order to compare the execution speed for different encoders, I have selected the speed setting for each encoder such
 the RD-curve passes as close to the point 40 dB @ 400 kB as possible. This lets us compare the speed for the encoders
 at comparable compression factors and quality. There are two curves for the AOM encoder, as they nicely enclose the other two curves.
@@ -31,3 +33,11 @@ It shows that the SVT-AV1 at this operating point is about 2x as fast as AOM and
 
 ![221014-avif-speed](https://user-images.githubusercontent.com/968944/195860125-aa639dca-43ba-426c-b11c-31945e4c0b41.png)
 ![221014-avif-speed-magnified](https://user-images.githubusercontent.com/968944/195860167-327ee595-7905-4b9d-a530-d089b613afc4.png)
+
+## Fastest speed
+
+Finally, we show the encoder performance with each encoder set to the maximum speed settings.
+We see that the fastest speeds can be obtained with AOM, but at a slightly lower quality than SVT-AV1.
+
+![221014-fastest-speed](https://user-images.githubusercontent.com/968944/195862971-87a7285e-c6fe-4274-b45f-9bcf4bc36e5f.png)
+![221014-fastest-speed-magnified](https://user-images.githubusercontent.com/968944/195863006-24b5f4d4-2865-45d1-bac9-af7e853b3e92.png)
