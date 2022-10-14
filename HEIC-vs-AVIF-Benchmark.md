@@ -36,7 +36,7 @@ It shows that HEIC and SVT-AV1 are very close in speed, with HEIC being slightly
 
 Finally, we show the encoder performance with each encoder set to the maximum speed settings.
 At the fastest speed settings, HEIC/x265 gives better compression at a lower computational complexity then the AVIF encoders.
-AOM can encoder a bit faster it is fastest setting (speed=9) than x265, but at a considerably lower quality. Hence I think
+AOM can encode a bit faster at its fastest setting (speed=9) than x265, but at a considerably lower quality. Hence I think
 that AOM at speed=8 is the fair comparison to x265 at ultrafast.
 
 ![201014-heic-vs-avif-fast](https://user-images.githubusercontent.com/968944/195952756-3d9a3b23-b07c-487f-a695-6f99c1aa85fe.png)
