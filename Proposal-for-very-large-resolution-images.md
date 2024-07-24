@@ -61,7 +61,7 @@ class TiledImage {
 
 * The `tild` item shall have associated properties that are implicitly assigned to each tile. E.g. a `tild` image with `tile_compression_type=hvc1` shall have an associated `hvcC` box that describes the coded stream of each tile.
 
-* The `pixi` item associated with the `tild` defines the size of the `tild` image, not the size of a tile.
+* The `ispe` item associated with the `tild` defines the size of the `tild` image, not the size of a tile.
 
 * The `tild` data shall be stored in an `mdat` box. This enables to read the starting positions of the tiles on-demand instead of having to the read them entirely at startup as is would be required when the tiles were each referenced in an `iloc`.
 
