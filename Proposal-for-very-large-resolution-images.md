@@ -1,5 +1,5 @@
-The HEIF `grid` image item is limited to images of less than 256x256 tiles because the number of tiles per row/column is stored in an 8 bit integer and also because the number of references in `iref` is limited to 65535.
-Moreover, it has significant overhead because each tile image has a copy of the metadata `iinf`, `ipma`, `iref`, `iloc` that sum to >3.3 MB for 256x255 tile images.
+The HEIF `grid` image item is limited to images with less than 256x256 tiles because the number of tiles per row/column is stored in an 8 bit integer and also because the number of references in `iref` is limited to 65535.
+Moreover, it has significant overhead because each tile image has a copy of the metadata `iinf`, `ipma`, `iref`, `iloc` that sum to >3.3 MB for a 256x255 tile image.
 This metadata is significant because it has to be loaded completely before decoding the image can start.
 
 In order to support larger images, I propose to introduce a new image `item_type`, e.g. `'tild'` that is conceptually similar to `grid`, but with support for larger images and with much less overhead that enables streaming the image content over the internet with small initial setup delays.
