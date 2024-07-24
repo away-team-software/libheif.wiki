@@ -77,7 +77,7 @@ class TiledImage {
 ![file1](https://github.com/user-attachments/assets/318dea43-de08-4a2b-8632-41d07b041fe9)
 
 ### File with two interleaved `tild` images
-![file2](https://github.com/user-attachments/assets/3134c0e0-05fc-413d-85b2-c982cf4ebf18)
+![file2](https://github.com/user-attachments/assets/23e60dc0-cc14-4da6-b53a-e63d976e7258)
 
 
 ## `tild`, `grid`, and `unci` coexistence
