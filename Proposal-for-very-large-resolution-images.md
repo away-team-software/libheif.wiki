@@ -5,7 +5,7 @@ This metadata is significant because it has to be loaded completely before decod
 In order to support larger images, I propose to introduce a new image `item_type`, e.g. `'tild'` that is conceptually similar to `grid`, but with support for larger images and with much less overhead that enables streaming the image content over the internet with small initial setup delays.
 Moreover, this proposal supports tiled images in which some tiles are not covered with image data.
 
-## `tild` image item syntax:
+## `tild` Image Item Syntax
 
 ````
 class TiledImage {
