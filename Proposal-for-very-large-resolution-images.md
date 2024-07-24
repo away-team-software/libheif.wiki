@@ -2,7 +2,7 @@ The HEIF `grid` image item is limited to images with less than 256x256 tiles bec
 Moreover, it has significant overhead because each tile image has a copy of the metadata `iinf`, `ipma`, `iref`, `iloc` that sum to >3.3 MB for a 256x255 tile image.
 This metadata is significant because it has to be loaded completely before decoding the image can start.
 
-In order to support larger images, I propose to introduce a new image `item_type`, e.g. `'tild'` as an alternative to `grid`.
+In order to support larger images, I propose to introduce a new image `item_type`, e.g. `'tild'`, as an alternative to `grid`.
 
 ## Design Considerations
 
