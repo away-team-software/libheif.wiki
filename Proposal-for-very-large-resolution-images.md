@@ -15,7 +15,7 @@ These features have been taken into account when designing the `tild` syntax:
 * saving tiles in arbitrary order to allow gradually growing files,
 * ability to order the tile storage locations such that locally neighboring tiles are closer together,
 * interleaved storage of multiple tiled images, e.g. for multi-resolution pyramids where storage of the lower resolution layer is interleaved with the higher-resolution layers,
-* ability to build multi-resolution pyramids with mixture of `grid`, `tild`, and `unci` images in order to have partial compatibility to software without `tild` support.
+* ability to build multi-resolution pyramids with a mixture of `grid`, `tild`, and `unci` images in order to have partial compatibility to software without `tild` support.
 
 
 ## `tild` Image Item Syntax
