@@ -63,7 +63,7 @@ class TiledImage {
 
 * The `ispe` item associated with the `tild` defines the size of the `tild` image, not the size of a tile.
 
-* The `tild` data shall be stored in an `mdat` box. This enables to read the starting positions of the tiles on-demand instead of having to the read them entirely at startup as is would be required when the tiles were each referenced in an `iloc`.
+* The `tild` data should preferably not be stored in an `idat` box. This enables to read the starting positions of the tiles on-demand instead of having to the read them entirely at startup as is would be required when the tiles were each referenced in an `iloc`.
 
 * Even though the compressed tile data logically follows continuously after the metadata, we can still write the data interleaved into the file (e.g. intermixed with other `tild` resolution layers) by employing `iloc` extents.
 
