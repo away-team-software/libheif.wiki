@@ -17,55 +17,72 @@ These features have been taken into account when designing the `tild` syntax:
 * interleaved storage of multiple tiled images, e.g. for multi-resolution pyramids where storage of the lower resolution layer is interleaved with the higher-resolution layers,
 * ability to build multi-resolution pyramids with a mixture of `grid`, `tild`, and `unci` images in order to have partial compatibility to software without `tild` support.
 
-## `tild` Image Item Syntax
+## Definition
+
+* Box type: 'tilC'
+* Container: ItemPropertyContainerBox
+* Property type: Descriptive item property
+* Mandatory (per item): Yes, for an image item of type 'tili'
+
+The `TiledImageConfiguration` specifies the tile resolution and the compression codec used to store the image tiles in an image of type `tili`. For N-dimensional (N>2) images, it also specifies the resolution of these extra dimensions.
+
+## Syntax
 
 ````
-class TiledImage {
-  unsigned int(8) version = 0;
-  unsigned int(8) flags;
-  unsigned int(8) number_of_extra_dimensions;
-
-  DimensionFieldLength = (flags & 0x20) ? 64 : 32;
-  unsigned int(DimensionFieldLength) output_width;
-  unsigned int(DimensionFieldLength) output_height;
-
-  for (int i=0; i<number_of_extra_dimensions; i++) {
-    unsigned int(DimensionFieldLength) dimension_size[i];
-  }
+aligned(8) class TiledImageConfiguration
+extends ItemFullProperty('tilC', version=0, flags) {
 
   unsigned int(32) tile_width;
   unsigned int(32) tile_height;
 
   unsigned int(32) tile_compression_type;
 
+  unsigned int(8) number_of_extra_dimensions;
+  for (int i=0; i<number_of_extra_dimensions; i++) {
+    unsigned int(32) dimension_size[i];
+  }
+}
+````
+
+## Semantics
+
+* `tile_width`, `tile_height` is the size of a single tile. All tiles have the same size. Tiles at the right or bottom border may extend beyond the total image size.
+* `tile_compression_type` specifies the compression codec used for all the individual tile images. `tile_compression_type` is the four-character code of an ordinary image item (e.g. `hvc1` for h265 compression or `j2k1` for JPEG2000).
+* `number_of_extra_dimensions` specifies the number of dimensions of the N-dimensional image as `N = number_of_extra_dimensions + 2`. A 2D image has `number_of_extra_dimensions=0`.
+* `dimension_size[i]` specifies the size of dimension `i+2` of the N-dimensional image. The size of the first two dimensions is obtained from the mandatory `ispe` item property.
+* `OFFS_LEN[flags & 0x03]` defines the number of bits used to store the offset to the image data of a specific tile. `OFFS_LEN[] = [ 32, 40, 48, 64 ]`
+* `SIZE_LEN[(flags>>2) & 0x03]` defines the number of bits used to store the length of the image data of a specific tile. `SIZE_LEN[] = [  0, 24, 32, 64 ]`
+* `(flags & 0x10)` is a hint to the decoder whether the compressed tile image data is stored consecutively in sequential order.
+
+
+
+* `tile_start_offset` points to the start of the compressed data of the tile. The position is given relative to the start of the `tild` data. Note that this is not a file offset, but an offset into the `tild` data that can potentially span several `iloc` extents. If a tile is not coded, the `tile_start_offset[i]` shall be 0. If a tile is not coded, but the displayed image should be taken from a lower-resolution layer (in a `pymd` stack), `tile_start_offset[i]` shall be 1.
+* `tile_size` (if present) indicates the number of bytes of the coded tile bitstream.
+* `SequentialOrder` is a hint to the decoder whether the compressed tile data is stored in sequential order.
+
+
+* `output_width`, `output_height` is the total image size. This does not have to be an even multiple of `tile_width`, `tile_height`.
+
+
+
+````
+aligned(8) class TiledImage {
   TileColumns = (output_width + tile_width -1)/tile_width;
   TileRows    = (output_height + tile_height -1)/tile_height;
 
   OffsetFieldLength = OFFS_LEN[flags & 0x03];
   SizeFieldLength   = SIZE_LEN[(flags>>2) & 0x03];
 
+
+
   for (int i=0; i<TileColumns * TileRows * dimension_size[...] ; i++) {
     unsigned int(OffsetFieldLength) tile_start_offset[i];
     unsigned int(SizeFieldLength) tile_size[i];         // note: not present if SizeFieldLength==0
   }
 
-  SequentialOrder = (flags & 0x10);
-
   // ... followed by compressed tile data ...
 }
-
-OFFS_LEN[] = [ 32, 40, 48, 64 ];
-SIZE_LEN[] = [  0, 24, 32, 64 ];
 ````
-
-## Semantics
-
-* `output_width`, `output_height` is the total image size. This does not have to be an even multiple of `tile_width`, `tile_height`.
-* `tile_width`, `tile_height` is the size of a single tile. All tiles have the same size.
-* `tile_compression_type` is the four-character code that would have been used as tile item type in a `grid` image. E.g. `hvc1` for h265 compression or `j2k1` for JPEG2000.
-* `tile_start_offset` points to the start of the compressed data of the tile. The position is given relative to the start of the `tild` data. Note that this is not a file offset, but an offset into the `tild` data that can potentially span several `iloc` extents. If a tile is not coded, the `tile_start_offset[i]` shall be 0. If a tile is not coded, but the displayed image should be taken from a lower-resolution layer (in a `pymd` stack), `tile_start_offset[i]` shall be 1.
-* `tile_size` (if present) indicates the number of bytes of the coded tile bitstream.
-* `SequentialOrder` is a hint to the decoder whether the compressed tile data is stored in sequential order.
 
 ## Notes
 
