@@ -87,7 +87,7 @@ aligned(8) class TiledImageOffsetTable {
 // ... followed by compressed tile data ...
 ````
 
-* `tile_start_offset[i]` points to the start of the compressed data of the tile. The position is given relative to the start of the `TiledImageOffsetTable` data. Note that this is not a file offset, but an offset into the item's data that can potentially span several `iloc` extents. If a tile is not coded, the `tile_start_offset[i]` shall be 0. If a tile is not coded, but the displayed image should be taken from a lower-resolution layer (in a `pymd` stack), `tile_start_offset[i]` shall be 1. (Note: this can be used for maps where large areas contain not much detail, like water areas.)
+* `tile_start_offset[i]` points to the start of the compressed data of the tile. The position is given relative to the start of the `TiledImageOffsetTable` data. Note that this is not a file offset, but an offset into the item's data that can potentially span several `iloc` extents. If a tile is not coded and the corresponding image area is undefined, the `tile_start_offset[i]` shall be 0. If a tile is not coded, but the displayed image should be taken from a lower-resolution layer (in a `pymd` stack), `tile_start_offset[i]` shall be 1. (Note: this can be used for maps where large areas contain not much detail, like water areas.)
 * `tile_size[i]` (if present) indicates the number of bytes of the coded tile bitstream.
 
 The entries in the offset table are ordered in row-major sequence. I.e. for a 2D image, they are indexed as `[y][x]`, a three dimensional volumetric image (extra dimension `z`) would be indexed as `[z][y][x]`.
