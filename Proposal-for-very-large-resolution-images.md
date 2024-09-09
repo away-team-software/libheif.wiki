@@ -132,10 +132,10 @@ Decoding of a single tile shall be done equivalent to the following steps:
    | 32 bit            | 4 GB                        |
    | 64 bit            | 16 EB                       |
 
-Example of a 3D volume time series (2 extra dimensions):
+Example of a 3D volume time series (2 extra dimensions 'z' and 't'):
    ![multidim](https://github.com/user-attachments/assets/26bc2302-f02e-4eb4-8cf1-727070e9678e)
 
-Tiles are index by [t][z][y][x]. Example: `tile[0][1][1][0] = 6`.
+Tiles are index by [t][z][y][x]. The number in each tile denotes the sequence order in the offset table. Example: `tile [1][1][1][0]` is stored as entry 14.
 
 ## File structure
 
