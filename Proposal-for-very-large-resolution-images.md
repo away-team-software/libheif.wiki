@@ -66,7 +66,7 @@ extends ItemFullProperty('tilC', version=0, flags) {
 
 * `tile_width`, `tile_height` is the size of a single tile. All tiles have the same size. Tiles at the right or bottom border may extend beyond the total image size.
 * `tile_compression_type` specifies the compression codec used for all the individual tile images. `tile_compression_type` is one of the possible four-character types of ordinary image items (e.g. `hvc1` for h265 compression or `j2k1` for JPEG2000).
-* `number_of_extra_dimensions` specifies the number of dimensions of the N-dimensional image as `N = number_of_extra_dimensions + 2`. A 2D image has `number_of_extra_dimensions=0`.
+* `number_of_extra_dimensions` specifies the number of dimensions of the N-dimensional image as `number_of_extra_dimensions = N - 2`. A 2D image has `number_of_extra_dimensions=0`.
 * `dimension_size[i]` specifies the size of dimension `i+2` of the N-dimensional image. The size of the first two dimensions is obtained from the mandatory `ispe` item property.
 * `OffsetFieldLength = OFFS_LEN[flags & 0x03]` defines the number of bits used to store the offset to the image data of a specific tile. `OFFS_LEN[] = [ 32, 40, 48, 64 ]`
 * `SizeFieldLength = SIZE_LEN[(flags>>2) & 0x03]` defines the number of bits used to store the length of the image data of a specific tile. `SIZE_LEN[] = [  0, 24, 32, 64 ]`
