@@ -117,7 +117,7 @@ The `tili` item shall have associated properties that are implicitly assigned to
 
 The `ispe` item associated with the `tili` defines the total of the `tili` image, not the size of a tile. If this total image size is not an integer multiple of the tile size, the image data of the tiles at the right and bottom border is cropped to the total image size.
 
-Decoding of a single tile shall be done equivalent to the following steps:
+Decoding of a single tile shall be done equivalently to the following steps:
 * create a virtual image item of type `tile_compression_type`
 * assign an `ispe` item property of size (`tile_width`, `tile_height`) to the virtual image item
 * assign the mandatory item properties for an image item of type `tile_compression_type` from the `tili` item to the virtual image item
