@@ -76,7 +76,7 @@ extends ItemFullProperty('tilC', version=0, flags) {
 
 The item data consists of an offset pointer table `TiledImageOffsetTable`, followed by the compressed image data.
 
-The number of tiles stored `NumTiles` is computed by
+The number of tile offsets stored in the table (`NumTiles`) is computed by
 ````
   TileColumns = (ispe_width + tile_width -1)/tile_width;
   TileRows    = (ispe_height + tile_height -1)/tile_height;
