@@ -72,7 +72,7 @@ extends ItemFullProperty('tilC', version=0, flags) {
 * `SizeFieldLength = SIZE_LEN[(flags>>2) & 0x03]` defines the number of bits used to store the length of the image data of a specific tile. `SIZE_LEN[] = [  0, 24, 32, 64 ]`
 * `(flags & 0x10)` is a hint to a decoder whether the compressed tile image data is stored consecutively in sequential order.
 
-## Image Item Data
+## `tili` Item Data
 
 The item data consists of an offset pointer table `TiledImageOffsetTable`, followed by the compressed image data.
 
