@@ -130,12 +130,12 @@ Decoding of a single tile shall be done equivalently to the following steps:
 
 * The four different offset pointer sizes correspond to these maximum `tili` image file sizes:
 
-   | pointer length | maximum image size |
-   | -------------- | ------------------ |
-   | 32 bit         | 4 GB               |
-   | 40 bit         | 1 TB               |
-   | 48 bit         | 256 TB             |
-   | 64 bit         | 16 EB              |
+   | pointer length | maximum compressed image size |
+   | -------------- | ----------------------------- |
+   | 32 bit         | 4 GB                          |
+   | 40 bit         | 1 TB                          |
+   | 48 bit         | 256 TB                        |
+   | 64 bit         | 16 EB                         |
 
 * The four different tile size field lengths correspond to these maximum compressed tile sizes:
 
