@@ -110,6 +110,7 @@ The compressed tiles data may be stored in the file in arbitrary order, i.e. the
 
 If the `tile_size[i]` variables are not present, the decoder has to infer them from the `tile_start_offset[]`s. For the case that the tiles are stored in sequential order (`flags & 0x10 == 0x10`), the `tile_size[i]` can be computed as `tile_start_offset[i+1] - tile_start_offset[i]` with the exception of the last tile, which extends until the end of the data.
 If the tiles are not stored in sequential order, the decoder first has to sort the tile start offsets before it can again compute the size from the difference to the next tile start. Note that in this case, the decoder cannot read the offset table on-demand. Thus, we advise to store the tile sizes in this case if on-demand access of the tile offsets is desired.
+It is allowed that multiple tiles use the same `tile_start_offset` to reference a similar image content. This case has to be taken care of when computing the tile sizes.
 
 ## Decoding Process of a Single Tile
 
