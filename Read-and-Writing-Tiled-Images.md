@@ -171,7 +171,7 @@ struct heif_image_tiling
 ````
 In general, you should assume the the `image_width` and `image_height` are no integer multiples of the tile size. This will be the case for `unci` images, but not for the other tiling types. When you get tiles overlapping the border, you should ignore and not draw the part that extends beyond the border. `libheif` will not crop the border tiles.
 
-Internally, tiles may extend beyond the right and bottom borders, but when you turned on `process_image_transformations`, the image may be rotated and cropped and tiles may extend beyond all four borders. For this reason, the fields `top_offset` and `left_offset` indicate how much of the top and left border should be removed when displaying the image. See the image below.
+Internally, tiles may extend beyond the right and bottom borders, but when you turned on `process_image_transformations`, the image may be rotated and cropped and tiles may extend beyond all four borders. For this reason, the fields `top_offset` and `left_offset` indicate how much of the top and left border should be removed when displaying the image.
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/b56a4c87-05e0-4e62-98f0-d7e42478318c" width="400"><br/>
@@ -197,3 +197,19 @@ Make sure that the `heif_decoding_options` value `ignore_transformations` is set
 
 
 # Network Streaming
+
+When opening a file, `libheif` will parse the file structure and read the `meta` box. When you access a single image tile, it will load specifically only the data of that tile from the file.
+This is particularly important when you want to stream the image over a network without first downloading the whole image.
+In that case, you can implement the `heif_reader` interface and implement it to download the data from the network.
+Apart from the usual `read` and `seek` functions, version 2 of this interface also includes the function `heif_reader_range_request_result request_range(uint64_t start_pos, uint64_t end_pos, void* userdata)`.
+`libheif` will call this function to tell the reader which file range it is going to read next. This should be a blocking call in which you can download the data from the network. The advantage to downloading in the `read()` function is that the `read()` function may read many small chunks, while `request_range()` will give you larger file ranges that are more efficient to download.
+You may even download more data than requested and let `libheif` know in the result that this data is available. `libheif` may decide to use that extra data if it can make use of it.
+
+Another, optional, function is `void preload_range_hint(uint64_t start_pos, uint64_t end_pos, void* userdata)`.
+With this function, `libheif` lets you know of a file range that it may need in the future.
+Contrary to the above, this function should return non-blocking. You may want to start a download in the background so that it is ready in case the range is requested later on.
+
+If you are caching network data, you might also be interested in the callback `void release_file_range(uint64_t start_pos, uint64_t end_pos, void* userdata)` which is used to let you know if `libheif` does not need a specific file range anymore and you can remove it from the cache.
+Note that you can remove any data from the cache whenever you want, but it might be that you have to reload it if `libheif` will request it again.
+
+
