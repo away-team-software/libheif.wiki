@@ -1,0 +1,132 @@
+# Introduction
+
+When reading or writing high-resolution images, it may not be feasible to keep the whole image in memory.
+For those situations, libheif supports to read or write images as individual tiles.
+When reading, only the accessed tiles are read from the file and decoded. Similarly, when writing, each tile can be encoded separately and added to the image file. It is even possible to write the image tiles in arbitrary order.
+
+libheif supports three methods to store tiled images:
+- **`grid` images** - This format saved a tiled as a collection of small images. Each tile is handled by the HEIF file as a separate image, which are then combined into a large `grid` image. It has a rather large overhead because metadata has to be stored for each tile image. The format is also limited to only 65535 tiles. This is the format used by most mobile phone cameras, that split the image usually into 512x512 tiles.
+- **`unci` images** - This are "uncompressed" images according to ISO 23001-17. This format has tiling built into it without overhead, but it can only store images compressed with lossless compression algorithms (deflate, brotli).
+- **`tili` images** - This is a currently proprietary HEIF extension that, similarly to `grid`, compresses each tile independently, but avoids the metadata overhead and that works for practically unlimited image sizes. It also supports skipped no-data tiles and higher dimensional images (like multi-spectral images or 3D volumes). It is optimized for efficient streaming of the image data over networks.
+
+Reading any of these tiling formats with `libheif` uses the same API, thus you do not have to care about the format used in the HEIF file internally.
+
+# Writing Tiled Images
+
+## Writing 'grid' Images
+
+First, write all tile images to the file using the normal API:
+````c++
+struct heif_error heif_context_encode_image(struct heif_context*,
+                                            const struct heif_image* image,
+                                            struct heif_encoder* encoder,
+                                            const struct heif_encoding_options* options,
+                                            struct heif_image_handle** out_image_handle);
+````
+Collect all `heif_image_handle`s returned by the encoding function in an array and the combine all of these tile images into a grid image with
+````c++
+struct heif_error heif_context_add_grid_image(struct heif_context* ctx,
+                                              uint32_t image_width,
+                                              uint32_t image_height,
+                                              uint32_t tile_columns,
+                                              uint32_t tile_rows,
+                                              const heif_item_id* image_ids,
+                                              struct heif_image_handle** out_grid_image_handle);
+````
+Note that the `image_width` and `image_height` does not have to be an integer multiple of the tile sizes. If they are smaller, the extra data at the right and bottom border is removed from the decoded image.
+
+## Writing `unci` Images (ISO 23001-17)
+
+For tiled `unci` images, you first create the `unci` image and then add the individual tiles to it.
+
+````c++
+struct heif_unci_image_parameters {
+  int version;
+
+  // --- version 1
+
+  uint32_t image_width;
+  uint32_t image_height;
+
+  uint32_t tile_width;
+  uint32_t tile_height;
+
+  enum heif_metadata_compression compression;
+
+  // ...
+};
+
+struct heif_error heif_context_add_unci_image(struct heif_context* ctx,
+                                              const struct heif_unci_image_parameters* parameters,
+                                              const struct heif_encoding_options* encoding_options,
+                                              const struct heif_image* prototype,
+                                              struct heif_image_handle** out_unci_image_handle);
+````
+
+The `prototype` parameter is an image with the same color channels and settings as you will use for the individual tiles.
+This dummy image is not coded, but only used to specify the image format.
+For `unci` images, different than for `grid` images, the `image_width` and `image_height` must be an integer multiple of the tile sizes.
+The `compression` parameter selects the lossless compression algorithm.
+
+Now, you can add tiles to the `unci` image with
+````c++
+struct heif_error heif_context_add_image_tile(struct heif_context* ctx,
+                                              struct heif_image_handle* tild_image,
+                                              uint32_t tile_x, uint32_t tile_y,
+                                              const struct heif_image* image,
+                                              struct heif_encoder* encoder);
+````
+The `tile_x`, `tile_y` parameters specify the tile position as indices (0;0), (0;1), (0;2). These are not pixel coordinates.
+
+## Writing `tili` Images
+
+For tiled `tili` images, you also first create the `tili` image and then add the individual tiles to it.
+The image is first created with:
+
+````c++
+struct heif_tili_image_parameters {
+  int version;
+
+  // --- version 1
+
+  uint32_t image_width;
+  uint32_t image_height;
+
+  uint32_t tile_width;
+  uint32_t tile_height;
+
+  uint32_t compression_type_fourcc;
+
+  uint8_t offset_field_length;   // one of: 32, 40, 48, 64 (bits)
+  uint8_t size_field_length;     // one of:  0, 24, 32, 64 (bits)
+
+  uint8_t number_of_extra_dimensions;  // 0 for normal images, 1 for volumetric (3D), ...
+  uint32_t extra_dimensions[8];        // size of extra dimensions (first 8 dimensions)
+
+  uint8_t tiles_are_sequential;  // (bool) hint whether all tiles are added in sequential order
+};
+
+struct heif_error heif_context_add_tili_image(struct heif_context* ctx,
+                                              const struct heif_tili_image_parameters* parameters,
+                                              const struct heif_encoding_options* options,
+                                              struct heif_image_handle** out_tild_image_handle);
+````
+The `compression_type_fourcc` corresponds to the image item type usually stored in the HEIF file, e.g. `hvc1` for h.265, `av01` for AVIF.
+
+The `tili` image contains a table with offset pointers to the individual tiles in the file.
+You can choose the bit-length of these offsets and the tile sizes.
+When setting the `size_field_length` to 0, no tile size will be stored.
+Note that this will force the decoder to load the whole offset table when parsing the file, which may be undesirable when the file should be streams over the network. The size of the table is the combined bit-length of the two fields times the number of tiles.
+
+Now, using the same function as for `unci` images, you can add tiles:
+````
+struct heif_error heif_context_add_image_tile(struct heif_context* ctx,
+                                              struct heif_image_handle* tile_image,
+                                              uint32_t tile_x, uint32_t tile_y,
+                                              const struct heif_image* image,
+                                              struct heif_encoder* encoder);
+````
+You have to use the same `heif_encoder` with the same settings for all tiles.
+The `tile_x`, `tile_y` parameters specify the tile position as indices (0;0), (0;1), (0;2). These are not pixel coordinates.
+
+# Network Streaming
