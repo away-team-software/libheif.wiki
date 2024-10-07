@@ -11,6 +11,8 @@ libheif supports three methods to store tiled images:
 
 Reading any of these tiling formats with `libheif` uses the same API, thus you do not have to care about the format used in the HEIF file internally.
 
+Note: the functions for writing 'unci' and 'tili' images are still in the `heif_experimental.h` header until the API is considered stable. If you installed `libheif` through your distribution's package manager, this file might not be installed. Please compile libheif from source and enable `INSTALL_EXPERIMENTAL_HEADERS` in your cmake config.
+
 # Writing Tiled Images
 
 ## Writing 'grid' Images
@@ -84,7 +86,7 @@ For tiled `tili` images, you also first create the `tili` image and then add the
 The image is first created with:
 
 ````c++
-struct heif_tili_image_parameters {
+struct heif_tiled_image_parameters {
   int version;
 
   // --- version 1
@@ -106,10 +108,10 @@ struct heif_tili_image_parameters {
   uint8_t tiles_are_sequential;  // (bool) hint whether all tiles are added in sequential order
 };
 
-struct heif_error heif_context_add_tili_image(struct heif_context* ctx,
-                                              const struct heif_tili_image_parameters* parameters,
-                                              const struct heif_encoding_options* options,
-                                              struct heif_image_handle** out_tild_image_handle);
+struct heif_error heif_context_add_tiled_image(struct heif_context* ctx,
+                                               const struct heif_tiled_image_parameters* parameters,
+                                               const struct heif_encoding_options* options,
+                                               struct heif_image_handle** out_tiled_image_handle);
 ````
 The `compression_type_fourcc` corresponds to the image item type usually stored in the HEIF file, e.g. `hvc1` for h.265, `av01` for AVIF.
 
@@ -119,7 +121,7 @@ When setting the `size_field_length` to 0, no tile size will be stored.
 Note that this will force the decoder to load the whole offset table when parsing the file, which may be undesirable when the file should be streams over the network. The size of the table is the combined bit-length of the two fields times the number of tiles.
 
 Now, using the same function as for `unci` images, you can add tiles:
-````
+````c++
 struct heif_error heif_context_add_image_tile(struct heif_context* ctx,
                                               struct heif_image_handle* tile_image,
                                               uint32_t tile_x, uint32_t tile_y,
@@ -128,5 +130,60 @@ struct heif_error heif_context_add_image_tile(struct heif_context* ctx,
 ````
 You have to use the same `heif_encoder` with the same settings for all tiles.
 The `tile_x`, `tile_y` parameters specify the tile position as indices (0;0), (0;1), (0;2). These are not pixel coordinates.
+
+# Reading Tiled Images
+
+Reading tiled images works the same for all image types. The same code will work with all tiling schemes and even with non-tiled images, which will appear like images consisting of a single tile.
+
+Before decoding a tile, the first step should be to get the tiling information with
+````c++
+struct heif_error heif_image_handle_get_image_tiling(const struct heif_image_handle* handle,
+                                                     int process_image_transformations,
+                                                     struct heif_image_tiling* out_tiling);
+````
+The boolean parameter `process_image_transformations` indicates whether `libheif` should take care of all image transformations (e.g. rotations) internally, or whether you want to handle them yourself. If this is enabled, `libheif` will also convert the tile coordinates such that you can simply assume that the image is not rotated.
+
+The above function returns the following tiling information:
+````
+struct heif_image_tiling
+{
+  int version;
+
+  // --- version 1
+
+  uint32_t num_columns;
+  uint32_t num_rows;
+  uint32_t tile_width;
+  uint32_t tile_height;
+
+  uint32_t image_width;
+  uint32_t image_height;
+
+  // Position of the top left tile.
+  // Usually, this is (0;0), but if a tiled image is rotated or cropped, it may be that the top left tile should be placed at a negative position.
+  // The offsets define this negative shift.
+  uint32_t top_offset;
+  uint32_t left_offset;
+
+  uint8_t number_of_extra_dimensions;  // 0 for normal images, 1 for volumetric (3D), ...
+  uint32_t extra_dimension_size[8];    // size of extra dimensions (first 8 dimensions)
+};
+````
+In general, you should assume the the `image_width` and `image_height` are no integer multiples of the tile size. This will be the case for `unci` images, but not for the other tiling types. When you get tiles overlapping the border, you should ignore and not draw the part that extends beyond the border. `libheif` will not crop the border tiles.
+
+Internally, tiles may extend beyond the right and bottom borders, but when you turned on `process_image_transformations`, the image may be rotated and cropped and tiles may extend beyond all four borders. For this reason, the fields `top_offset` and `left_offset` indicate how much of the top and left border should be removed when displaying the image. See the image below.
+
+Now you can decode individual tiles with
+````c++
+struct heif_error heif_image_handle_decode_image_tile(const struct heif_image_handle* in_handle,
+                                                      struct heif_image** out_img,
+                                                      enum heif_colorspace colorspace,
+                                                      enum heif_chroma chroma,
+                                                      const struct heif_decoding_options* options,
+                                                      uint32_t tile_x, uint32_t tile_y);
+````
+Like with encoding, `tile_x` and `tile_y` specify the tile position index, not the pixel coordinate. The other parameters are the same as for the usual `heif_image_handle_decode_image()` function.
+Make sure that the `heif_decoding_options` value `ignore_transformations` is set to `!process_image_transformations`.
+
 
 # Network Streaming
