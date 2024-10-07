@@ -173,6 +173,17 @@ In general, you should assume the the `image_width` and `image_height` are no in
 
 Internally, tiles may extend beyond the right and bottom borders, but when you turned on `process_image_transformations`, the image may be rotated and cropped and tiles may extend beyond all four borders. For this reason, the fields `top_offset` and `left_offset` indicate how much of the top and left border should be removed when displaying the image. See the image below.
 
+<figure class="image" style="margin: 30px">
+  <img src="https://github.com/user-attachments/assets/b56a4c87-05e0-4e62-98f0-d7e42478318c" width="400">
+<!--  <figcaption>Tiled image with ignored right and bottom border.</figcaption> -->
+</figure>
+
+
+<figure class="image">
+  <img src="https://github.com/user-attachments/assets/864333ae-5674-411f-9c34-89f0e30f5274" width="300">
+<!--  <figcaption>Image has been rotated by 90 degrees. Now the `left_offset` is greater than 0.</figcaption> -->
+</figure>
+
 Now you can decode individual tiles with
 ````c++
 struct heif_error heif_image_handle_decode_image_tile(const struct heif_image_handle* in_handle,
