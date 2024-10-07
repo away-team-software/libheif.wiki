@@ -212,4 +212,14 @@ Contrary to the above, this function should return non-blocking. You may want to
 If you are caching network data, you might also be interested in the callback `void release_file_range(uint64_t start_pos, uint64_t end_pos, void* userdata)` which is used to let you know if `libheif` does not need a specific file range anymore and you can remove it from the cache.
 Note that you can remove any data from the cache whenever you want, but it might be that you have to reload it if `libheif` will request it again.
 
+# Multiresolution Pyramids
+
+Closely related to reading high-resolution images is the feature to store lower-resolution overview images in the same file.
+These make it easier to display zoomed-out views of the image without having to read large areas of the image at the highest resolution and scaling it down.
+
+Multiresolution image pyramids are stored as a set of images, one for each resolution layer. These layer images are combined into a pyramid that is stored as a `pymd` entity group.
+
+You can get the `pymd` entity group with `heif_entity_group* heif_context_get_entity_groups(const struct heif_context*, uint32_t type_filter, uint32_t item_filter, int* out_num_groups)`. More specifically, you can set the type_filter to `heif_fourcc('p','y','m','d')` to get the pyramid directly if it is present. The image item IDs in the entity group are ordered from lowest resolution to highest resolution.
+
+Each layer image in the pyramid can be a tiled image and you can also mix the image types. For example, the highest resolution layer could be an `unci` image that stores the lossless compressed data, while the overview images use `tili` or `grid` with an efficient image codec. It also helps that software that cannot read `unci` images can at least show the overview images.
 
