@@ -144,7 +144,7 @@ struct heif_error heif_image_handle_get_image_tiling(const struct heif_image_han
 The boolean parameter `process_image_transformations` indicates whether `libheif` should take care of all image transformations (e.g. rotations) internally, or whether you want to handle them yourself. If this is enabled, `libheif` will also convert the tile coordinates such that you can simply assume that the image is not rotated.
 
 The above function returns the following tiling information:
-````
+````c++
 struct heif_image_tiling
 {
   int version;
