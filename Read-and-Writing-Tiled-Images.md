@@ -25,7 +25,7 @@ struct heif_error heif_context_encode_image(struct heif_context*,
                                             const struct heif_encoding_options* options,
                                             struct heif_image_handle** out_image_handle);
 ````
-Collect all `heif_image_handle`s returned by the encoding function in an array and the combine all of these tile images into a grid image with
+Collect all `heif_image_handle`s returned by the encoding function in an array and then combine all of these tile images as a grid image with
 ````c++
 struct heif_error heif_context_add_grid_image(struct heif_context* ctx,
                                               uint32_t image_width,
@@ -66,7 +66,7 @@ struct heif_error heif_context_add_unci_image(struct heif_context* ctx,
 ````
 
 The `prototype` parameter is an image with the same color channels and settings as you will use for the individual tiles.
-This dummy image is not coded, but only used to specify the image format.
+This dummy image is not coded, but only used to specify the image format. You can use very small image planes (1x1) in the prototype image as their size is not used.
 For `unci` images, different than for `grid` images, the `image_width` and `image_height` must be an integer multiple of the tile sizes.
 The `compression` parameter selects the lossless compression algorithm.
 
@@ -118,7 +118,7 @@ The `compression_type_fourcc` corresponds to the image item type usually stored 
 The `tili` image contains a table with offset pointers to the individual tiles in the file.
 You can choose the bit-length of these offsets and the tile sizes.
 When setting the `size_field_length` to 0, no tile size will be stored.
-Note that this will force the decoder to load the whole offset table when parsing the file, which may be undesirable when the file should be streams over the network. The size of the table is the combined bit-length of the two fields times the number of tiles.
+Note that omitting the tile sizes will force the decoder to load the whole offset table when parsing the file, which may be undesirable when the file should be streamed over the network. The size of the table is the combined bit-length of the two fields times the number of tiles.
 
 Now, using the same function as for `unci` images, you can add tiles:
 ````c++
@@ -141,7 +141,7 @@ struct heif_error heif_image_handle_get_image_tiling(const struct heif_image_han
                                                      int process_image_transformations,
                                                      struct heif_image_tiling* out_tiling);
 ````
-The boolean parameter `process_image_transformations` indicates whether `libheif` should take care of all image transformations (e.g. rotations) internally, or whether you want to handle them yourself. If this is enabled, `libheif` will also convert the tile coordinates such that you can simply assume that the image is not rotated.
+The boolean parameter `process_image_transformations` indicates whether `libheif` should take care of all image transformations (rotations, mirror, cropping) internally, or whether you want to handle them yourself. If this is enabled, `libheif` will also convert the tile coordinates such that it looks to the client application as if the image geometry is not transformed.
 
 The above function returns the following tiling information:
 ````c++
@@ -169,7 +169,7 @@ struct heif_image_tiling
   uint32_t extra_dimension_size[8];    // size of extra dimensions (first 8 dimensions)
 };
 ````
-In general, you should assume the the `image_width` and `image_height` are no integer multiples of the tile size. This will be the case for `unci` images, but not for the other tiling types. When you get tiles overlapping the border, you should ignore and not draw the part that extends beyond the border. `libheif` will not crop the border tiles.
+In general, you should assume that the `image_width` and `image_height` are no integer multiples of the tile size. This constraint will be the case for `unci` images, but not for the other tiling types. When you get tiles overlapping the border, you should ignore it and you should not draw the part that extends beyond the border. `libheif` will not crop the border tiles.
 
 Internally, tiles may extend beyond the right and bottom borders, but when you turned on `process_image_transformations`, the image may be rotated and cropped and tiles may extend beyond all four borders. For this reason, the fields `top_offset` and `left_offset` indicate how much of the top and left border should be removed when displaying the image.
 
