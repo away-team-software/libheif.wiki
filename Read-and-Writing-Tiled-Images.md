@@ -202,12 +202,12 @@ When opening a file, `libheif` will parse the file structure and read the `meta`
 This is particularly important when you want to stream the image over a network without first downloading the whole image.
 In that case, you can implement the `heif_reader` interface and implement it to download the data from the network.
 Apart from the usual `read` and `seek` functions, version 2 of this interface also includes the function `heif_reader_range_request_result request_range(uint64_t start_pos, uint64_t end_pos, void* userdata)`.
-`libheif` will call this function to tell the reader which file range it is going to read next. This should be a blocking call in which you can download the data from the network. The advantage to downloading in the `read()` function is that the `read()` function may read many small chunks, while `request_range()` will give you larger file ranges that are more efficient to download.
+`libheif` will call this function to tell the reader which file range it is going to read next. This should be a blocking call in which you can download the data from the network. The advantage to downloading the file in the `read()` function is that the `read()` function may read many small chunks, while `request_range()` will request larger file ranges that are more efficient to download.
 You may even download more data than requested and let `libheif` know in the result that this data is available. `libheif` may decide to use that extra data if it can make use of it.
 
 Another, optional, function is `void preload_range_hint(uint64_t start_pos, uint64_t end_pos, void* userdata)`.
 With this function, `libheif` lets you know of a file range that it may need in the future.
-Contrary to the above, this function should return non-blocking. You may want to start a download in the background so that it is ready in case the range is requested later on.
+Contrary to the above, this function should be non-blocking and return immediately. You may want to start a download in the background so that it is ready in case the range is requested later on.
 
 If you are caching network data, you might also be interested in the callback `void release_file_range(uint64_t start_pos, uint64_t end_pos, void* userdata)` which is used to let you know if `libheif` does not need a specific file range anymore and you can remove it from the cache.
 Note that you can remove any data from the cache whenever you want, but it might be that you have to reload it if `libheif` will request it again.
