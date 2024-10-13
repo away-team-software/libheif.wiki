@@ -15,32 +15,38 @@ Note: the functions for writing 'unci' and 'tili' images are still in the `heif_
 
 # Writing Tiled Images
 
+Irrespective of the tiling format used, you will always first generate the tiled image and then add the individual tiles to it.
+The API for generating the tiled image depends on the tiling format used, while adding the tiles to the image is always done with the same API call.
+
 ## Writing 'grid' Images
 
-First, write all tile images to the file using the normal API:
-````c++
-struct heif_error heif_context_encode_image(struct heif_context*,
-                                            const struct heif_image* image,
-                                            struct heif_encoder* encoder,
-                                            const struct heif_encoding_options* options,
-                                            struct heif_image_handle** out_image_handle);
-````
-Collect all `heif_image_handle`s returned by the encoding function in an array and then combine all of these tile images as a grid image with
+First, write generate the grid image with
 ````c++
 struct heif_error heif_context_add_grid_image(struct heif_context* ctx,
                                               uint32_t image_width,
                                               uint32_t image_height,
                                               uint32_t tile_columns,
                                               uint32_t tile_rows,
-                                              const heif_item_id* image_ids,
+                                              const struct heif_encoding_options* encoding_options,
                                               struct heif_image_handle** out_grid_image_handle);
 ````
 Note that the `image_width` and `image_height` does not have to be an integer multiple of the tile sizes. If they are smaller, the extra data at the right and bottom border is removed from the decoded image.
 
+Then add the image tiles one by one with a call to
+````c++
+struct heif_error heif_context_add_image_tile(struct heif_context* ctx,
+                                              struct heif_image_handle* tiled_image,
+                                              uint32_t tile_x, uint32_t tile_y,
+                                              const struct heif_image* image,
+                                              struct heif_encoder* encoder);
+````
+
+For `grid` images, it is required that all image tiles are filled. Skipped (no-data) tiles are not allowed.
+You may add the tiles in any order.
+
 ## Writing `unci` Images (ISO 23001-17)
 
-For tiled `unci` images, you first create the `unci` image and then add the individual tiles to it.
-
+For tiled `unci` images, you first create the `unci` image with
 ````c++
 struct heif_unci_image_parameters {
   int version;
@@ -70,7 +76,7 @@ This dummy image is not coded, but only used to specify the image format. You ca
 For `unci` images, different than for `grid` images, the `image_width` and `image_height` must be an integer multiple of the tile sizes.
 The `compression` parameter selects the lossless compression algorithm.
 
-Now, you can add tiles to the `unci` image with
+Now, you can add tiles to the `unci` image as above with
 ````c++
 struct heif_error heif_context_add_image_tile(struct heif_context* ctx,
                                               struct heif_image_handle* tild_image,
@@ -120,7 +126,7 @@ You can choose the bit-length of these offsets and the tile sizes.
 When setting the `size_field_length` to 0, no tile size will be stored.
 Note that omitting the tile sizes will force the decoder to load the whole offset table when parsing the file, which may be undesirable when the file should be streamed over the network. The size of the table is the combined bit-length of the two fields times the number of tiles.
 
-Now, using the same function as for `unci` images, you can add tiles:
+Now, using the same function as with the other tiling methodes, you can add tiles:
 ````c++
 struct heif_error heif_context_add_image_tile(struct heif_context* ctx,
                                               struct heif_image_handle* tile_image,
