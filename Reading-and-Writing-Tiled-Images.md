@@ -20,7 +20,7 @@ The API for generating the tiled image depends on the tiling format used, while 
 
 ## Writing 'grid' Images
 
-First, write generate the grid image with
+First, generate the grid image with
 ````c++
 struct heif_error heif_context_add_grid_image(struct heif_context* ctx,
                                               uint32_t image_width,
