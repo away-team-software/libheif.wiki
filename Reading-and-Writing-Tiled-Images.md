@@ -11,7 +11,7 @@ libheif supports three methods to store tiled images:
 
 Reading any of these tiling formats with `libheif` uses the same API, thus you do not have to care about the format used in the HEIF file internally.
 
-Note: the functions for writing 'unci' and 'tili' images are still in the `heif_experimental.h` header until the API is considered stable. If you installed `libheif` through your distribution's package manager, this file might not be installed. Please compile libheif from source and enable `INSTALL_EXPERIMENTAL_HEADERS` in your cmake config.
+Note: the functions for writing 'unci' and 'tili' images are still in the `heif_experimental.h` header until the API is considered stable. If you installed `libheif` through your distribution's package manager, this file might not be installed. Please compile libheif from source and enable `WITH_EXPERIMENTAL_FEATURES` in your cmake config.
 
 # Writing Tiled Images
 
