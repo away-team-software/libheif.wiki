@@ -9,7 +9,7 @@ heif-enc input.jpg -o output.heic
 To switch between different encoding formats use the following command line switches:
 | switch  | compression format  | suffix |
 |---------|---|---|
-| (default)   | H.265 (HEVC) | .heic |
+| _default_   | H.265 (HEVC) | .heic |
 | -A / --avif | AV1          | .avif |
 | --vvc       | H.266 (VVC)  | .vvic |
 | --jpeg      | JPEG         |       |
