@@ -1,1 +1,0 @@
-Please proceed to [Reading and Writing Tiled Images](https://github.com/strukturag/libheif/wiki/Reading-and-Writing-Tiled-Images).
