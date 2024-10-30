@@ -1,1 +1,1 @@
-[Reading and writing tiles images](Tiles-Images)
+[Reading and writing tiles images](Reading-and-Writing-Tiled-Images)
