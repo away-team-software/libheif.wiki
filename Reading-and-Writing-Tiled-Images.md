@@ -225,11 +225,27 @@ These make it easier to display zoomed-out views of the image without having to 
 
 Multiresolution image pyramids are stored as a set of images, one for each resolution layer. These layer images are combined into a pyramid that is stored as a `pymd` entity group.
 
+## Decoding the Multiresolution Pyramid Information
+
 You can get the `pymd` entity group with `heif_entity_group* heif_context_get_entity_groups(const struct heif_context*, uint32_t type_filter, uint32_t item_filter, int* out_num_groups)`. More specifically, you can set the type_filter to `heif_fourcc('p','y','m','d')` to get the pyramid directly if it is present. The image item IDs in the entity group are ordered from lowest resolution to highest resolution.
 
+## Encoding a Multiresolution Pyramid
+
+First encode all the resolution layers as separate images.
 Each layer image in the pyramid can be a tiled image and you can also mix the image types. For example, the highest resolution layer could be an `unci` image that stores the lossless compressed data, while the overview images use `tili` or `grid` with an efficient image codec. It also helps that software that cannot read `unci` images can at least show the overview images.
+
+After you have created all layer images and know their item IDs, call
+````c++
+struct heif_error heif_context_add_pyramid_entity_group(struct heif_context* ctx,
+                                                        const heif_item_id* layer_item_ids,
+                                                        size_t num_layers,
+                                                        heif_item_id* out_group_id);
+````
+This will group them into a `pymd` group. You can list the image IDs in any order. Libheif takes care to sort the layer images according to their size and automatically generates the meta-information stored in the `pymd` entity group.
+
+If you use tiled images, you can add tiles after the `pymd` entity group has been generated. For example, you could first create "empty" images with `heif_context_add_tiled_image()` for each layer, generate the `pymd` entity group, and then start encoding the image tiles.
 
 # Example Software
 
-There is an [example viewer application](https://github.com/farindk/tiled-image-viewer).
+There is an [example viewer application](https://github.com/farindk/tiled-image-viewer) that supports tiled image decoding to display images of arbitrary resolution.
 On that page you will also find links to example images.
