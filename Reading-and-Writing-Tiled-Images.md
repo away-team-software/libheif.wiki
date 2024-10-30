@@ -225,6 +225,24 @@ These make it easier to display zoomed-out views of the image without having to 
 
 Multiresolution image pyramids are stored as a set of images, one for each resolution layer. These layer images are combined into a pyramid that is stored as a `pymd` entity group.
 
+A `pymd` entity group also contains some metadata for each layer:
+````c++
+struct heif_pyramid_layer_info {
+  heif_item_id layer_image_id;
+  uint16_t layer_binning;
+  uint32_t tile_rows_in_layer;
+  uint32_t tile_columns_in_layer;
+};
+````
+This includes the subsampling factor (`layer_binning`) and the number of tiles in the layer.
+You can get the `pymd` metadata with
+````c++
+struct heif_pyramid_layer_info*
+heif_context_get_pyramid_entity_group_info(struct heif_context*,
+                                           heif_entity_group_id id,
+                                           int* out_num_layers);
+````
+
 ## Decoding the Multiresolution Pyramid Information
 
 You can get the `pymd` entity group with `heif_entity_group* heif_context_get_entity_groups(const struct heif_context*, uint32_t type_filter, uint32_t item_filter, int* out_num_groups)`. More specifically, you can set the type_filter to `heif_fourcc('p','y','m','d')` to get the pyramid directly if it is present. The image item IDs in the entity group are ordered from lowest resolution to highest resolution.
@@ -236,10 +254,11 @@ Each layer image in the pyramid can be a tiled image and you can also mix the im
 
 After you have created all layer images and know their item IDs, call
 ````c++
-struct heif_error heif_context_add_pyramid_entity_group(struct heif_context* ctx,
-                                                        const heif_item_id* layer_item_ids,
-                                                        size_t num_layers,
-                                                        heif_item_id* out_group_id);
+struct heif_error
+heif_context_add_pyramid_entity_group(struct heif_context* ctx,
+                                      const heif_item_id* layer_item_ids,
+                                      size_t num_layers,
+                                      heif_item_id* out_group_id);
 ````
 This will group them into a `pymd` group. You can list the image IDs in any order. Libheif takes care to sort the layer images according to their size and automatically generates the meta-information stored in the `pymd` entity group.
 
