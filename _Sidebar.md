@@ -1,5 +1,5 @@
 - Usage
-  - [heif-enc Command Line Tool]
+  - [[heif-enc Command Line Tool]]
 - Development
   - [[Reading and Writing Tiled Images]]
 - Internals
