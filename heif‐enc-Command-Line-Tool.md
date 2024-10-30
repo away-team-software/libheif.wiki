@@ -39,7 +39,7 @@ The generated tiled image will have a size which is the sum of all the tile widt
 
 You can choose between three different tiling modes:
 - `grid`: this is the default method with the best decoder compatibility. However, it has the largest overhead and the maximum size is limited to 65535 tiles.
-- `tili`: this is a more efficient tiling format with only little overhead and allowing practically unlimited number of tiles.
+- `tili`: this is a more efficient tiling format with only little overhead and allowing practically unlimited number of tiles. Note: it is currently only supported by libheif.
 - `unci`: this uses the internal tiling support of the ISO 23001-17 (uncompressed) image codec. It can only be used in connection of that codec. Like `tili`, it has little overhead and supports larger image sizes.
 
 ## Multi-Resolution Pyramids
