@@ -4,14 +4,14 @@ HEIF files can contain image sequences. These sequences may consist of several m
 A media track is either a visual track or a metadata track. Other track types (e.g. audio) are currently not supported.
 
 A track contains timed samples. Metadata samples can contain any arbitrary data and the track header specifies what kind of data is contained through an URI-based naming scheme.
-Samples from different tracks do not necessarily come in pairs, instead they can be timed independently.
-While the visual track may carry a 30 fps video stream, the metadata track may contain acceleration sensor data, sampled at a higher rate.
+Samples from different tracks do not necessarily come in pairs. Instead, they can be timed independently.
+For example: while the visual track may carry a 30 fps video stream, the metadata track may contain acceleration sensor data, sampled at a higher rate.
 
 Additionally, each sample (image or metadata) can contain *sample auxiliary information* (SAI). This is a usually small data package with auxiliary information that is directly attached to the sample. Libheif currently supports TAI timestamps and textual content IDs as defined in the GIMI standard.
 
 Finally, metadata can also be attached to a track as a whole. Currently, libheif support the TAI timestamp configuration block and GIMI track content IDs.
 
-Relations between tracks are defined by track references. For example, a `cdsc` (content description) reference from the metadata track to the visual track denotes that this metadata track is related to the referenced visual track.
+Relations between tracks are defined by track references. For example, a `cdsc` (Content Description) reference from the metadata track to the visual track denotes that this metadata track is further describing the referenced visual track.
 
 The API specific to sequence processing can be found in the `libheif/heif_sequences.h` header file.
 This document only describes the basic steps to decode and encode HEIF sequences. For more specific functionality, the reader is referred to that header file.
@@ -34,7 +34,7 @@ to get an overview what tracks are contained in the HEIF file and then get acces
 struct heif_track* heif_context_get_track(const struct heif_context*, uint32_t id);
 ````
 
-Alternatively, it can call `heif_context_get_track(ctx, 0)` with a zero ID to get the first (and usually only) visual track in the file.
+Alternatively, for convenience, it can call `heif_context_get_track(ctx, 0)` with a zero ID to get the first (and usually only) visual track in the file.
 
 It can check with
 ````c
@@ -72,7 +72,7 @@ The image display duration is attached to the image and can be obtained with
 ````c
 uint32_t heif_image_get_duration(const heif_image*);
 ````
-Remember that the image duration is given in timescale units of the track. That means you have to divide the duration by the timescale to get the sample duration in seconds.
+Remember that the image duration is given in timescale units of the track.
 
 ### Metadata Tracks
 
@@ -109,7 +109,7 @@ The easiest way to fill `heif_track_info` is to allocate a new structure with
 struct heif_track_info* heif_track_info_alloc();
 ````
 as this will fill the structure with the default values and we only need to set the values we are interested in.
-The only field the we are interested in currently is `uint32_t heif_track_info::track_timescale` defining this track's clock ticks per second.
+The only field that we are currently interested in is `uint32_t heif_track_info::track_timescale` defining this track's clock ticks per second.
 The other fields will be covered further down.
 
 Now that we have a visual track, we can encode images with
@@ -168,7 +168,7 @@ struct heif_error heif_image_get_tai_timestamp(const struct heif_image* img,
 ````
 for TAI timestamps.
 
-The exist similar functions to attach the SAIs to the samples before encoding the samples into the track.
+There exist similar functions to attach the SAIs to the samples before encoding the samples into the track.
 
 There are also functions to get the list of SAIs that are available in a read HEIF file:
 ````c
@@ -197,8 +197,8 @@ and when writing the track, it is also specified in `heif_track_info`.
 # SAI Interleaving
 
 When writing tracks with SAIs attached to the samples, libheif offers two possibilities how the data is laid out in the file:
-- The SAIs can be stored right after the image/metadata sample. This is advantageous if the file should be streamed as all sample data is then clustered together.
-- All SAIs can be stored in one contiguous block. This means, the file contains a block with a sample data, and one block for each of the SAI types. This results in slightly smaller file sizes since libheif does not need to save file offsets to the individual sample SAIs as there is a special mode when all SAIs are stored contiguously.
+- The SAIs can be stored right after the image/metadata sample. This is advantageous if the file should be streamed, as all sample data is then clustered together.
+- All SAIs can be stored in one contiguous block. This means, the file contains a block with all sample data, and one block for each of the SAI types. This results in slightly smaller file sizes since libheif does not need to save file offsets to the individual sample SAIs as it can make use of a special storage mode when all SAIs are stored contiguously.
 
 Which mode to choose can be specified in the `heif_track_info` structure.
 
