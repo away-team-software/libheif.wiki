@@ -1,6 +1,6 @@
 # Introduction
 
-HEIF files can contain image sequences. These sequences can consist of several media tracks.
+HEIF files can contain image sequences. These sequences may consist of several media tracks.
 A media track is either a visual track or a metadata track. Other track types are currently not supported.
 
 A track contains timed samples. Metadata samples can contain any arbitrary data and the track header specifies what kind of data is contained through an URI-based naming scheme.
