@@ -13,7 +13,7 @@ Finally, metadata can also be attached to a track as a whole. Currently, libheif
 
 Relations between tracks are defined by track references. For example, a `cdsc` (Content Description) reference from the metadata track to the visual track denotes that this metadata track is further describing the referenced visual track.
 
-The API specific to sequence processing can be found in the `libheif/heif_sequences.h` header file.
+The API specific to sequence processing can be found in the [`libheif/heif_sequences.h`](https://github.com/strukturag/libheif/blob/sequences/libheif/api/libheif/heif_sequences.h) header file.
 This document only describes the basic steps to decode and encode HEIF sequences. For more specific functionality, the reader is referred to that header file.
 
 ## Reading HEIF Sequences
@@ -216,4 +216,4 @@ In order to indicate that a metadata track is describing a visual track, we woul
 heif_track_add_reference_to_track(metadata_track, heif_track_reference_type_description_of, visual_track);
 ````
 
-For the corresponding functions to list the track references when reading files, consult the `libheif/heif_sequences.h` header file.
+For the corresponding functions to list the track references when reading files, consult the [`libheif/heif_sequences.h`](https://github.com/strukturag/libheif/blob/sequences/libheif/api/libheif/heif_sequences.h) header file.
