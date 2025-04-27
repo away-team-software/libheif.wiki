@@ -2,6 +2,7 @@
   - [heif-enc Command Line Tool](https://github.com/strukturag/libheif/wiki/heif%E2%80%90enc-Command-Line-Tool)
 - Development
   - [[Reading and Writing Tiled Images]]
+  - [[Reading and Writing Sequences]]
 - Internals
   - [[Proposal for very large resolution images]]
   - [[AVIF Encoder Benchmark]]
