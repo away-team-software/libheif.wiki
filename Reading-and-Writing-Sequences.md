@@ -97,11 +97,11 @@ uint32_t heif_raw_sequence_sample_get_duration(const heif_raw_sequence_sample*);
 In order to write an image sequence, the application first has to add a visual track with
 ````c
 struct heif_error heif_context_add_visual_sequence_track(heif_context*,
-                                                  uint16_t width, uint16_t height,
-                                                  heif_track_type track_type,
-                                                  const heif_track_options* track_options,
-                                                  const heif_sequence_encoding_options* encoding_options,
-                                                  heif_track** out_track);
+                                                         uint16_t width, uint16_t height,
+                                                         heif_track_type track_type,
+                                                         const heif_track_options* track_options,
+                                                         const heif_sequence_encoding_options* encoding_options,
+                                                          heif_track** out_track);
 ````
 The track type can be set to `heif_track_type_video` or `heif_track_type_image_sequence`.
 More option on the track storage layout and optional SAI data is contained in the `heif_track_options` structure.
@@ -134,9 +134,9 @@ Libheif currently uses the "URI Meta Sample Entry" format for metadata tracks.
 This contains an URI field in the track header that specifies what kind of data is stored in the metadata track, i.e. the binary format of the contained samples. With this information, we can create a new metadata track:
 ````c
 heif_context_add_uri_metadata_sequence_track(heif_context*,
-                                                        const char* uri,
-                                                        const heif_track_options* options,
-                                                        heif_track** out_track);
+                                             const char* uri,
+                                             const heif_track_options* options,
+                                             heif_track** out_track);
 ````
 We then allocate raw sequence sample objects, copy the raw metadata into it and assign the duration:
 ````c
