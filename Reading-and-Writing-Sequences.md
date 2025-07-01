@@ -97,19 +97,20 @@ uint32_t heif_raw_sequence_sample_get_duration(const heif_raw_sequence_sample*);
 In order to write an image sequence, the application first has to add a visual track with
 ````c
 struct heif_error heif_context_add_visual_sequence_track(heif_context*,
-                                                         uint16_t width, uint16_t height,
-                                                         struct heif_track_info* info,
-                                                         heif_track_type track_type,
-                                                         heif_track** out_track);
+                                                  uint16_t width, uint16_t height,
+                                                  heif_track_type track_type,
+                                                  const heif_track_options* track_options,
+                                                  const heif_sequence_encoding_options* encoding_options,
+                                                  heif_track** out_track);
 ````
 The track type can be set to `heif_track_type_video` or `heif_track_type_image_sequence`.
-More information about the track storage configuration is contained in the `heif_track_info` structure.
-The easiest way to fill `heif_track_info` is to allocate a new structure with
+More option on the track storage layout and optional SAI data is contained in the `heif_track_options` structure.
+The easiest way to fill `heif_track_options` is to allocate a new structure with
 ````c
-struct heif_track_info* heif_track_info_alloc();
+struct heif_track_options* heif_track_options_alloc();
 ````
 as this will fill the structure with the default values and we only need to set the values we are interested in.
-The only field that we are currently interested in is `uint32_t heif_track_info::track_timescale` defining this track's clock ticks per second.
+The only field that we are currently interested in is `uint32_t heif_track_options::track_timescale` defining this track's clock ticks per second. If no `heif_track_options` is specified and NULL is passed, the default `track_timescale = 90000 Hz` is used.
 The other fields will be covered further down.
 
 Now that we have a visual track, we can encode images with
@@ -132,10 +133,10 @@ before encoding the image.
 Libheif currently uses the "URI Meta Sample Entry" format for metadata tracks.
 This contains an URI field in the track header that specifies what kind of data is stored in the metadata track, i.e. the binary format of the contained samples. With this information, we can create a new metadata track:
 ````c
-struct heif_error heif_context_add_uri_metadata_sequence_track(heif_context*,
-                                                               struct heif_track_info* info,
-                                                               const char* uri,
-                                                               heif_track** out_track);
+heif_context_add_uri_metadata_sequence_track(heif_context*,
+                                                        const char* uri,
+                                                        const heif_track_options* options,
+                                                        heif_track** out_track);
 ````
 We then allocate raw sequence sample objects, copy the raw metadata into it and assign the duration:
 ````c
