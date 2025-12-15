@@ -139,7 +139,7 @@ a81a8e3b-2ae9-4762-a89d-a6dea94bd9e2
 ````
 
 This consists of a header part (until the `---` line) and the main part.
-Each header line enables one SAI type. Currently, this can be `suid` for content IDs or `stai` for TAI timestamps.
+Each header line enables one SAI type. Currently, this can be `suid` for content IDs or `stai` for ISO23001-17 TAI timestamps.
 The numbers after `stai` are the `tai_clock_info` values in the order `time_uncertainty`, `clock_resolution`, `clock_drift_rate`, `clock_type`.
 
 The main part repeats groups of lines in the same order as in the header. Each group defines the SAI for one frame.
