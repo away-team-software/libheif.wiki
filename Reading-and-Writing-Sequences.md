@@ -204,10 +204,13 @@ and when writing the track, it is also specified in `heif_track_info`.
 # SAI Interleaving
 
 When writing tracks with SAIs attached to the samples, libheif offers two possibilities how the data is laid out in the file:
-- The SAIs can be stored right after the image/metadata sample. This is advantageous if the file should be streamed, as all sample data is then clustered together.
+- ~~The SAIs can be stored right after the image/metadata sample. This is advantageous if the file should be streamed, as all sample data is then clustered together.~~
 - All SAIs can be stored in one contiguous block. This means, the file contains a block with all sample data, and one block for each of the SAI types. This results in slightly smaller file sizes since libheif does not need to save file offsets to the individual sample SAIs as it can make use of a special storage mode when all SAIs are stored contiguously.
 
-Which mode to choose can be specified in the `heif_track_info` structure.
+~~Which mode to choose can be specified in the `heif_track_info` structure.~~
+
+Interleaved writing has been removed because it will require writing the tracks in multiple chunks, which is currently not supported.
+The option in `heif_track_info` is ignored.
 
 # Track References
 
