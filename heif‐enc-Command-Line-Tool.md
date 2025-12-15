@@ -9,7 +9,7 @@ heif-enc input.jpg -o output.heic
 To switch between different encoding formats use the following command line switches:
 | switch  | compression format  | suffix |
 |---------|---|---|
-| _default (no switch)_   | H.265 (HEVC) | .heic |
+| --hevc (default)  | H.265 (HEVC) | .heic |
 | -A / --avif | AV1          | .avif |
 | --vvc       | H.266 (VVC)  | .vvic |
 | --jpeg      | JPEG         |       |
@@ -53,3 +53,98 @@ heif-enc --tiled-input layer1-001-001.jpg layer2-01-01.jpg layer3-01-01.jpg -o o
 ````
 
 The input layer images can be specified in any order, `heif-enc` will take care to sort them by size and add them in the correct order to the pyramid group.
+
+## Encoding Image-Sequences
+
+You can switch `heif-enc` to encoding image-sequences with the command line option `-S/--sequence`.
+The input images can either be enumerated on the command line, or (if the filename contains a frame-number), `heif-enc` will automatically pull in all images with this numbering scheme. That means, if you directory contains the files ("img-01.png", "img-02.png", "img-03.png", ...), just specifying `heif-enc -S img-01.png -o output.heics` will encode all images into the sequence.
+
+If you want to limit the number of frames to be encoded (e.g. for testing), you can use `--max-frames #NUM`, which will then encode only the `#NUM` first frames you have specified.
+
+### Specifying frame-rate
+
+The frame-rate can either be specified with the base clock frequency `--timebase #` in Hz and the duration of each frame in timebase units `--duration #`. Or you can specify `--fps #` directly as a floating point value and `heif-enc` will choose the timebase and frame duration itself.
+
+### Video with Transparency
+
+When the input images have alpha channels, the HEIF file will contain the main video track and an auxiliary track for the alpha channel.
+The ISO23001-17 (uncompressed) codec will encode the alpha channel in the main track and does not need an auxiliary track.
+If your input images contain an alpha channel, but you want to ignore it, use the option `--no-alpha`.
+
+### Editlist
+
+HEIF image-sequences can contain an edit-list to play back the stored video multiple times. By default, the sequence is stored without edit-list, but if you specify `--repetitions #NUM`, the player should play back the sequence `#NUM` times. `#NUM=1` results in no edit-list and the special value `#NUM=infinite` will enable looping the video without end.
+
+### Encoding options
+
+Using `--gop-structure MODE` you can choose between
+- `intra-only` encoding, without any motion-prediction (I frames),
+- `low-delay` encoding, only using backwards references (P frames),
+- `unrestricted` encoding, which allows all frame types (including B frames and frame reordering).
+
+Note that the option will accept any unique prefix for `MODE`. That means that `intra` or just `i` will also work. Moreover, you can use `i`, `p`, `b` as an alternative. Not all encoders will honor these modes, but libheif tries to configure the codec as close as possible to the desired mode.
+
+Moreover, you can specify a minimum and maximum distance for keyframes with `--min-keyframe-distance #` and `--max-keyframe-distance #`.
+However, many encoders will ignore this setting, especially the minimum distance.
+
+### Metadata
+
+HEIF image-sequences can hold timed metadata in two ways:
+- as **sample auxiliary data** (SAI), which is metadata assigned to each frame, and
+- as a separate metadata track, which can be timed independently from the video track. That means that metadata packets can be placed at times between video frames.
+
+#### Adding a Metadata Track
+
+A metadata track can be added by providing a data file to the option `--vmt-metadata-track FILE` that follows the syntax of a [VMT](https://www.w3.org/TR/webvmt/) file. However, not the full syntax is supported. Your files have to follow this format:
+````
+00:00:00.000 -->
+Text at start of video.
+
+00:00:00.100 -->
+Text after 100ms.
+
+00:00:00.200 -->
+Text after 200ms.
+````
+
+The ASCII text on the lines following the timestamp will be put into a metadata packet until the next empty line.
+
+Alternatively, binary data can be inserted by writing the data as hex values and specifying the option `--binary-metadata-track`.
+````
+00:00:00.000 -->
+23 f8 7e f4 21
+
+00:00:00.100 -->
+23 43 92 85 45
+ee f8 7f f1
+
+00:00:00.200 -->
+fc cf 23
+````
+
+#### Adding SAI Packets
+
+Currently, libheif can only add TAI timestamps and GIMI content IDs as SAI packets.
+These have to be specified in a data file following this format:
+````
+suid
+stai 10000,200,432432,12
+---
+a81a8e3b-2ae9-4762-a89d-a6de9eabadf9
+2346923647982
+a81a8e3b-2ae9-4762-a89d-a6dea94bc76e
+2346923647576,1,1
+a81a8e3b-2ae9-4762-a89d-a6dea94bd9e2
+2346923647571
+````
+
+This consists of a header part (until the `---` line) and the main part.
+Each header line enables one SAI type. Currently, this can be `suid` for content IDs or `stai` for TAI timestamps.
+The numbers after `stai` are the `tai_clock_info` values in the order `time_uncertainty`, `clock_resolution`, `clock_drift_rate`, `clock_type`.
+
+The main part repeats groups of lines in the same order as in the header. Each group defines the SAI for one frame.
+In our case, `a81a8e3b-2ae9-4762-a89d-a6de9eabadf9` is the content ID (ASCII) for the first frame and `2346923647982` is its timestamp.
+The next two lines define the data for the second frame. The timestamp may be followed by up to three boolean (0,1) parameters that define the 
+`synchronization_state`, `timestamp_generation_failure`, and `timestamp_is_modified` flags for the timestamp.
+
+The option to set this data file is `--sai-data-file FILE`.
