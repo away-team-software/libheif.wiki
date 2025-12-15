@@ -120,7 +120,13 @@ struct heif_error heif_track_encode_sequence_image(struct heif_track*,
                                                    struct heif_encoder* encoder,
                                                    const struct heif_encoding_options* options);
 ````
-The `encoder` and `options` parameters are set similar as for regular HEIF images. They define which codec to use and further encoding options.
+The `encoder` and `options` parameters are set similar as for regular HEIF images. They define which codec to use and further encoding options. The `encoder` object must stay alive until the HEIF file has been written and the context object has been released. Alternatively,
+you can call
+````c
+heif_error heif_track_encode_end_of_sequence(heif_track*,
+                                             heif_encoder* encoder);
+````
+when you are finished with writing all images to the track. In this case, the `encoder` object may be released after calling this function.
 
 Don't forget to assign the image duration to the image with
 ````c
