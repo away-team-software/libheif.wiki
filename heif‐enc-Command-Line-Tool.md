@@ -58,7 +58,7 @@ The input layer images can be specified in any order, `heif-enc` will take care 
 ## Encoding Image-Sequences
 
 You can switch `heif-enc` to encoding image-sequences with the command line option `-S/--sequence`.
-The input images can either be enumerated on the command line, or (if the filename contains a frame-number), `heif-enc` will automatically pull in all images with this numbering scheme. That means, if you directory contains the files ("img-01.png", "img-02.png", "img-03.png", ...), just specifying `heif-enc -S img-01.png -o output.heics` will encode all images into the sequence.
+The input images can either be enumerated on the command line, or (if the filename contains a frame-number), `heif-enc` will automatically pull in all images with this numbering scheme. That means, if your directory contains the files ("img-01.png", "img-02.png", "img-03.png", ...), just specifying `heif-enc -S img-01.png -o output.heics` will encode all images into the sequence.
 
 If you want to limit the number of frames to be encoded (e.g. for testing), you can use `--max-frames #NUM`, which will then encode only the `#NUM` first frames you have specified.
 
