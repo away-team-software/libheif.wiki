@@ -11,6 +11,7 @@ To switch between different encoding formats use the following command line swit
 |---------|---|---|
 | --hevc (default)  | H.265 (HEVC) | .heic |
 | -A / --avif | AV1          | .avif |
+| --avc       | H.264 (AVC)  |       |
 | --vvc       | H.266 (VVC)  | .vvic |
 | --jpeg      | JPEG         |       |
 | --jpeg2000  | JPEG-2000    | .hej2 |
