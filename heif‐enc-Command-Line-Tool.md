@@ -36,6 +36,8 @@ Usually, `heif-enc` expects that the first number is the vertical position and t
 
 The generated tiled image will have a size which is the sum of all the tile widths and heights. However, the input image might have some padding add the right and bottom border. In that case, you can overwrite the total image size with `--tiled-image-width #` and `--tiled-image-height #`.
 
+Alternatively to providing the tile images as input, you can also just provide the whole input image in one piece and use the option `--cut-tiles #` to automatically cut it into tiles of the given size.
+
 ### Tiling Modes
 
 You can choose between three different tiling modes:
