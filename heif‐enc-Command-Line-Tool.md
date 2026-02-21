@@ -98,19 +98,81 @@ HEIF image-sequences can hold timed metadata in two ways:
 
 #### Adding a Metadata Track
 
-A metadata track can be added by providing a data file to the option `--vmt-metadata-track FILE` that follows the syntax of a [VMT](https://www.w3.org/TR/webvmt/) file. However, not the full syntax is supported. Your files have to follow this format:
+A metadata track can be added by providing a data file to the option `--vmt-metadata-track FILE` that follows the syntax of a [WebVMT](https://www.w3.org/TR/webvmt/) file. WebVMT sync commands synchronise metadata packets with the media timeline and are compatible with any WebVMT-compliant system.
+
+##### Adding text metadata packets
+
+ASCII text can be put into metadata packets as follows:
 ````
 00:00:00.000 -->
-Text at start of video.
+{ "sync": { "type": "org.webvmt.example.text-1",
+            "data": "Text at start of video." } }
 
 00:00:00.100 -->
-Text after 100ms.
+{ "sync": { "type": "org.webvmt.example.text-1",
+            "data": "Text after 100ms." } }
 
 00:00:00.200 -->
-Text after 200ms.
+{ "sync": { "type": "org.webvmt.example.text-1",
+            "data": "Text after 200ms." } }
 ````
+##### Adding binary metadata packets
 
-The ASCII text on the lines following the timestamp will be put into a metadata packet until the next empty line.
+Binary data can be put into metadata packets using either hexadecimal or base64 encoding, which are identified by the suffices `.hex` and `.base64` respectively.
+````
+NOTE The first two cues are encoded in hex
+
+00:00:00.000 -->
+{ "sync": { "type": "org.webvmt.example.binary-1.hex",
+            "data": "23f87ef421" } }
+
+00:00:00.100 -->
+{ "sync": { "type": "org.webvmt.example.binary-1.hex",
+            "data": "2343928545eef87ff1" } }
+
+NOTE The last cue is encoded in base64
+     with a value equivalent to: fc cf 23
+
+00:00:00.200 -->
+{ "sync": { "type": "org.webvmt.example.binary-1.base64",
+            "data": "/M8j" } }
+````
+##### WebVMT implementation in libheif
+
+ 1. WebVMT comments are supported by libheif so any WebVMT cue starting with `NOTE` will not add a metadata packet.
+
+ 1. Cue end times are ignored by libheif.
+
+ 1. Cues sharing the same start time are combined into a single metadata packet by libheif.
+
+ 1. Negative timestamps are interpreted as zero by libheif.
+
+These issues are illustrated in the following example:
+````
+NOTE libheif starts the first cue at 00:00:00.000
+
+-12:34:56.789 -->
+{ "sync": { "type": "org.webvmt.example.text-2",
+            "data": "Text at start of video." } }
+
+NOTE libheif ignores the end time of the second cue
+
+00:00:00.100 --> 00:00:01.100
+{ "sync": { "type": "org.webvmt.example.text-2",
+            "data": "Text after 100ms." } }
+
+NOTE libheif combines the third cue with the second cue
+
+00:00:00.100 -->
+{ "sync": { "type": "org.webvmt.example.text-2",
+            "data": "More text after 100ms." } }
+
+NOTE The fourth cue is commented out
+00:00:00.200 -->
+{ "sync": { "type": "org.webvmt.example.text-2",
+            "data": "Text after 200ms." } }
+````
+##### Adding raw binary packets
 
 Alternatively, binary data can be inserted by writing the data as hex values and specifying the option `--binary-metadata-track`.
 ````
@@ -147,7 +209,7 @@ The numbers after `stai` are the `tai_clock_info` values in the order `time_unce
 
 The main part repeats groups of lines in the same order as in the header. Each group defines the SAI for one frame.
 In our case, `a81a8e3b-2ae9-4762-a89d-a6de9eabadf9` is the content ID (ASCII) for the first frame and `2346923647982` is its timestamp.
-The next two lines define the data for the second frame. The timestamp may be followed by up to three boolean (0,1) parameters that define the 
+The next two lines define the data for the second frame. The timestamp may be followed by up to three boolean (0,1) parameters that define the
 `synchronization_state`, `timestamp_generation_failure`, and `timestamp_is_modified` flags for the timestamp.
 
 The option to set this data file is `--sai-data-file FILE`.
