@@ -105,15 +105,15 @@ A metadata track can be added by providing a data file to the option `--vmt-meta
 ASCII text can be put into metadata packets as follows:
 ````
 00:00:00.000 -->
-{ "sync": { "type": "org.webvmt.example.text-1",
+{ "sync": { "type": "org.webvmt.example.my-text-1",
             "data": "Text at start of video." } }
 
 00:00:00.100 -->
-{ "sync": { "type": "org.webvmt.example.text-1",
+{ "sync": { "type": "org.webvmt.example.my-text-1",
             "data": "Text after 100ms." } }
 
 00:00:00.200 -->
-{ "sync": { "type": "org.webvmt.example.text-1",
+{ "sync": { "type": "org.webvmt.example.my-text-1",
             "data": "Text after 200ms." } }
 ````
 ##### Adding binary metadata packets
@@ -123,18 +123,18 @@ Binary data can be put into metadata packets using either hexadecimal or base64 
 NOTE The first two cues are encoded in hex
 
 00:00:00.000 -->
-{ "sync": { "type": "org.webvmt.example.binary-1.hex",
+{ "sync": { "type": "org.webvmt.example.my-binary-1.hex",
             "data": "23f87ef421" } }
 
 00:00:00.100 -->
-{ "sync": { "type": "org.webvmt.example.binary-1.hex",
+{ "sync": { "type": "org.webvmt.example.my-binary-1.hex",
             "data": "2343928545eef87ff1" } }
 
 NOTE The last cue is encoded in base64
      with a value equivalent to: fc cf 23
 
 00:00:00.200 -->
-{ "sync": { "type": "org.webvmt.example.binary-1.base64",
+{ "sync": { "type": "org.webvmt.example.my-binary-1.base64",
             "data": "/M8j" } }
 ````
 ##### WebVMT implementation in libheif
@@ -152,24 +152,24 @@ These issues are illustrated in the following example:
 NOTE libheif starts the first cue at 00:00:00.000
 
 -12:34:56.789 -->
-{ "sync": { "type": "org.webvmt.example.text-2",
+{ "sync": { "type": "org.webvmt.example.my-text-2",
             "data": "Text at start of video." } }
 
 NOTE libheif ignores the end time of the second cue
 
 00:00:00.100 --> 00:00:01.100
-{ "sync": { "type": "org.webvmt.example.text-2",
+{ "sync": { "type": "org.webvmt.example.my-text-2",
             "data": "Text after 100ms." } }
 
 NOTE libheif combines the third cue with the second cue
 
 00:00:00.100 -->
-{ "sync": { "type": "org.webvmt.example.text-2",
+{ "sync": { "type": "org.webvmt.example.my-text-2",
             "data": "More text after 100ms." } }
 
 NOTE The fourth cue is commented out
 00:00:00.200 -->
-{ "sync": { "type": "org.webvmt.example.text-2",
+{ "sync": { "type": "org.webvmt.example.my-text-2",
             "data": "Text after 200ms." } }
 ````
 ##### Adding raw binary packets
